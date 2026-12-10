@@ -30,6 +30,10 @@
                     <span class="nav-item-icon">⚡</span>
                     <span class="nav-item-label">Ввод & OCR</span>
                 </button>
+                <button class="nav-item" data-page="page-veterans">
+                    <span class="nav-item-icon">🏇</span>
+                    <span class="nav-item-label">Мои умы</span>
+                </button>
                 <button class="nav-item" data-page="page-stats">
                     <span class="nav-item-icon">📊</span>
                     <span class="nav-item-label">Статистика</span>
@@ -97,6 +101,9 @@
                         <button class="tab-trigger" data-tab="tab-manual">
                             <span>⌨️</span> Быстрый табличный ввод
                         </button>
+                        <button class="tab-trigger" data-tab="tab-umadump">
+                            Импорт UmaDump
+                        </button>
                         <button class="tab-trigger" data-tab="tab-profiles">
                             <span>👤</span> Создать профиль
                         </button>
@@ -160,7 +167,26 @@
                         </div>
                     </div>
 
-                    <!-- TAB 3: Profile Creation -->
+                    <div id="tab-umadump" class="tab-pane">
+                        <div class="card mb-20">
+                            <label for="umadump-file-input" class="card-title">Реплеи Team Trials</label>
+                            <p class="text-muted">Выберите JSON-файлы из папки <code>race_replays/team_stadium</code>.</p>
+                            <input type="file" id="umadump-file-input" class="form-control" accept=".json,application/json" multiple>
+                        </div>
+                        <div class="card" id="umadump-review" hidden>
+                            <div class="card-header umadump-header">
+                                <span class="text-muted" id="umadump-summary" role="status"></span>
+                                <div>
+                                    <button type="button" class="btn btn-ghost" id="btn-umadump-clear">Очистить список</button>
+                                    <button type="button" class="btn btn-primary" id="btn-umadump-save">Сохранить выбранные</button>
+                                </div>
+                            </div>
+                            <ul class="text-muted" id="umadump-errors" hidden></ul>
+                            <div class="sheet-container" id="umadump-builds" hidden></div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Creation -->
                     <div id="tab-profiles" class="tab-pane">
                         <div class="card" style="max-width:540px;">
                             <div class="card-header">
@@ -375,6 +401,62 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </section>
+
+                <section id="page-veterans" class="v2-page">
+                    <div class="card mb-20">
+                        <div class="veterans-toolbar">
+                            <label>Экспорт UmaDump
+                                <input type="file" id="veterans-file" class="form-control" accept=".json,application/json">
+                            </label>
+                            <button type="button" class="btn btn-secondary" id="veterans-sync" disabled>Синхронизировать</button>
+                        </div>
+                        <p class="text-muted" id="veterans-status" role="status"></p>
+                        <ul class="text-muted" id="veterans-errors" hidden></ul>
+                    </div>
+                    <div class="card mb-20">
+                        <div class="veterans-toolbar">
+                            <label id="veterans-account-field" hidden>Аккаунт
+                                <select id="veterans-account" class="form-control"></select>
+                            </label>
+                            <label>Найти билд
+                                <input type="search" id="veterans-search" class="form-control" placeholder="Персонаж или ID билда">
+                            </label>
+                        </div>
+                        <div id="veterans-list" class="veterans-list"></div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title">Симуляция Team Trials</h3>
+                        <form id="trials-simulation">
+                            <div class="veterans-toolbar">
+                                <label>Приоритет
+                                    <select name="objective" class="form-control">
+                                        <option value="expected">Средние очки</option>
+                                        <option value="stable">Победы на слабейшей дистанции</option>
+                                    </select>
+                                </label>
+                                <label>Матчей на финалиста
+                                    <input type="number" name="matchCount" class="form-control" value="30" min="5" max="200" required>
+                                </label>
+                                <label>Бонус поддержки, %
+                                    <input type="number" name="supportBonusPct" class="form-control" value="0" min="0" max="100" step="0.1" required>
+                                </label>
+                                <label>Разница рейтинга соперника
+                                    <input type="number" name="oppMargin" class="form-control" value="5000" min="0" max="50000" required>
+                                </label>
+                                <label>Настроение
+                                    <select name="mood" class="form-control">
+                                        <option value="4">Good</option>
+                                        <option value="5">Great</option>
+                                    </select>
+                                </label>
+                                <button type="submit" class="btn btn-primary" id="trials-start" disabled>Подобрать состав</button>
+                                <button type="button" class="btn btn-secondary" id="trials-cancel" hidden>Остановить</button>
+                            </div>
+                        </form>
+                        <p id="trials-progress" class="text-muted" role="status"></p>
+                        <div id="trials-results"></div>
                     </div>
                 </section>
 

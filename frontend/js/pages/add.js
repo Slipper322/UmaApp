@@ -1,5 +1,6 @@
 import { api } from '../api.js';
 import { Toast } from '../toast.js';
+import { UmaDumpImport } from './umadump.js';
 
 /**
  * Модуль управления вводом данных:
@@ -18,6 +19,7 @@ export class AddPage {
         this.initSmartClipboardPaste();
         this.initManualSheet();
         this.initProfileForm();
+        this.umaDump = new UmaDumpImport();
 
         this.loadBaseData();
 
@@ -36,6 +38,7 @@ export class AddPage {
             this.allProfiles = profiles;
             this.updateUmaDropdown();
             this.refreshAllProfileDropdowns();
+            this.umaDump.setProfiles(profiles);
         } catch (e) {
             console.error("Ошибка загрузки справочников:", e);
         }

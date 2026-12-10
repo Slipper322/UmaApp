@@ -1,4 +1,6 @@
+import asyncio
 import os
+from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -8,7 +10,8 @@ from backend.core.logger import get_logger
 from backend.database.models import Base
 from sqlalchemy import inspect, text
 from backend.database.connection import engine
-from backend.api.routes import settings as settings_route, parse, uma, profiles, runs, stats, admin
+from backend.api.routes import settings as settings_route, parse, uma, profiles, runs, stats, admin, umadump
+from backend.services.umadump_sync import watch_exports
 
 logger = get_logger(__name__)
 
@@ -27,7 +30,19 @@ try:
 except Exception as e:
     logger.warning(f"Migration check failed: {e}")
 
-app = FastAPI(title=settings.APP_NAME)
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    task = asyncio.create_task(watch_exports()) if settings.UMADUMP_DIR is not None else None
+    try:
+        yield
+    finally:
+        if task:
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+
+
+app = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -45,6 +60,7 @@ app.include_router(profiles.router)
 app.include_router(runs.router)
 app.include_router(stats.router)
 app.include_router(admin.router)
+app.include_router(umadump.router)
 
 # Раздача Frontend (SPA подход)
 frontend_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend")
@@ -52,6 +68,7 @@ frontend_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fronte
 if os.path.exists(frontend_path):
     app.mount("/css", StaticFiles(directory=os.path.join(frontend_path, "css")), name="css")
     app.mount("/js", StaticFiles(directory=os.path.join(frontend_path, "js")), name="js")
+    app.mount("/vendor", StaticFiles(directory=os.path.join(frontend_path, "vendor")), name="vendor")
 
     @app.get("/")
     async def serve_spa():
