@@ -48,7 +48,7 @@
 ### 1. Клонирование и виртуальное окружение
 
 ```bash
-git clone <URL_вашего_репозитория>
+git clone https://github.com/Slipper322/UmaApp.git
 cd UmaApp2.0
 
 python -m venv .venv
