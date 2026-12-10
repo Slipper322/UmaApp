@@ -1,0 +1,23 @@
+services:
+  umaapp:
+    build: .
+    ports:
+      - "127.0.0.1:${UMAAPP_PORT:-8000}:8000"
+    environment:
+      ENV: prod
+      DATABASE_URL: sqlite:////app-data/uma.db
+      UMADUMP_DIR: /imports
+      UMADUMP_POLL_SECONDS: "${UMADUMP_POLL_SECONDS:-10}"
+      TZ: "${UMAAPP_TZ:-Europe/Moscow}"
+    volumes:
+      - uma-data:/app-data
+      - type: bind
+        source: "${UMADUMP_OUTPUT_DIR:-./umadump-exports}"
+        target: /imports
+        read_only: true
+        bind:
+          create_host_path: false
+    restart: unless-stopped
+
+volumes:
+  uma-data:

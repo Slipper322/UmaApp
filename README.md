@@ -15,6 +15,8 @@
   - Автоматическое распознавание скриншотов результатов (`EasyOCR` + `OpenCV`) с привязкой к профилям активного ростера и защитой от дубликатов.
   - Быстрая вставка скриншотов или списков очков через `Ctrl + V`.
   - Серийный табличный ввод с клавиатурной навигацией.
+- **UmaDump** — синхронизация воспитанных ум и реальных результатов Team Trials из локальной папки экспорта. Ручная загрузка JSON доступна в браузере.
+- **Симуляция Team Trials** — прогоны всех импортированных билдов, сравнение с активным ростером и подбор состава 5×3 в WebAssembly.
 - **Статистический хаб (30+ метрик)**: `Smart MVP Points`, `CPI`, `Z-Score`, `Peak Potential (Top 20%)`, `Floor Risk (Bot 20%)`, коэффициент вариации (`CV %`), `Stability`, линейный тренд (`Slope`), индекс усталости (`Fatigue`), `Momentum`, аномалии (`IQR`), графики истории и разброса (`Chart.js`).
 - **Сравнение профилей**: 3 режима (ручной выбор до 15 профилей, весь активный ростер, дуэль билдов одной Умы), Head-to-Head Diff таблица и мульти-радар.
 - **Глобальные топ-листы**: 12 рейтингов по боевой мощи, надежности и зоне риска.
@@ -43,7 +45,29 @@
 
 ---
 
-## Быстрый старт
+## Docker Compose с UmaDump
+
+UmaDump работает на Windows рядом с игрой, а контейнер UmaApp читает папку экспорта. SQLite и веса EasyOCR сохраняются в томе `uma-data`.
+
+1. Создайте папку экспорта и настройки Compose из корня проекта.
+
+   ```powershell
+   New-Item -ItemType Directory -Force .\umadump-exports
+   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+   ```
+
+2. Укажите эту папку в поле **Output folder** в UmaDump. Включите экспорт воспитанных ум и реплеев Team Stadium, запустите UmaDump и откройте в игре список воспитанных ум. Для уже настроенной папки задайте `UMADUMP_OUTPUT_DIR` в `.env`, например `D:/UmaDump/exports`. [Руководство UmaDump](https://werseter.github.io/umadump/)
+3. Запустите Docker Desktop, затем выполните команду.
+
+   ```powershell
+   docker compose up --build -d
+   ```
+
+4. Откройте `http://127.0.0.1:8000` → **Мои умы**. UmaApp проверяет экспорт каждые 10 секунд. Часовой пояс дат реплеев задаёт `UMAAPP_TZ`, а интервал проверки — `UMADUMP_POLL_SECONDS` в `.env`.
+
+Для просмотра журнала синхронизации используйте `docker compose logs -f umaapp`. Чтобы подключить UmaDump без Docker, задайте `UMADUMP_DIR` абсолютным путём к папке экспорта перед запуском UmaApp.
+
+## Быстрый старт без Docker
 
 ### 1. Клонирование и виртуальное окружение
 
@@ -92,9 +116,14 @@ python run.py --env prod --host 127.0.0.1 --port 8000
 
 ```bash
 python run_tests.py
+node --test tests/test_simulation.mjs
 ```
 
-Тесты используют изолированную базу SQLite в памяти и не затрагивают ваши рабочие файлы `uma_dev.db` / `uma_prod.db`.
+Для тестов API используйте `DATABASE_URL=sqlite:///:memory:`, чтобы приложение при запуске открыло тестовую БД. Проверка симулятора требует Node.js 22+ и запускает поставляемый WASM.
+
+## Источники данных симулятора
+
+В `frontend/vendor/uma-tt` включены WASM, данные и лицензии [Uma Legacy, ревизия 4dde3d4](https://github.com/pant4321/uma-legacy/tree/4dde3d4c56966a29017a39ad88b0b6638d0a1c25), использующей [Uma Race Simulator](https://github.com/kachi-dev/uma-race-simulator). Имена персонажей и навыков взяты из [Tachyon](https://github.com/sharonwoo/tachyon/tree/main/public/data).
 
 ---
 

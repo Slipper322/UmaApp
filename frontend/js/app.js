@@ -7,6 +7,7 @@ import { StatsPage } from './pages/stats.js';
 import { ComparePage } from './pages/compare.js';
 import { TopListsPage } from './pages/toplists.js';
 import { AdminPage } from './pages/admin.js';
+import { VeteransPage } from './pages/veterans.js';
 
 class AppV2 {
     constructor() {
@@ -19,6 +20,7 @@ class AppV2 {
         this.pageTitlesMap = {
             'page-roster': 'Тактическая доска Ростера 5x3',
             'page-add': 'Умный ввод данных & OCR-парсер',
+            'page-veterans': 'Мои умы и Team Trials',
             'page-stats': 'Аналитика и Метрики',
             'page-toplists': 'Глобальные Топ-листы',
             'page-compare': 'Сравнение Профилей',
@@ -34,6 +36,7 @@ class AppV2 {
         this.initNavigation();
         this.loadTickerStats();
         this.addPage = new AddPage();
+        this.veteransPage = new VeteransPage();
         this.rosterPage = new RosterPage();
         this.statsPage = new StatsPage();
         this.comparePage = new ComparePage();

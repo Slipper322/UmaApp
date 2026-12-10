@@ -9,11 +9,13 @@ class BackendAPI {
 
     async request(endpoint, method = 'GET', data = null) {
         try {
-            const options = {
-                method,
-                headers: { 'Content-Type': 'application/json' }
-            };
-            if (data) options.body = JSON.stringify(data);
+            const options = { method };
+            if (data instanceof FormData) {
+                options.body = data;
+            } else {
+                options.headers = { 'Content-Type': 'application/json' };
+                if (data) options.body = JSON.stringify(data);
+            }
 
             const response = await fetch(`${this.baseUrl}${endpoint}`, options);
             const resData = await response.json();

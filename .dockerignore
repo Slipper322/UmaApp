@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements.txt
+!backend/
+!backend/**
+!frontend/
+!frontend/**
+!data/
+!data/650.json
+!data/umadump_character_names.json
+**/__pycache__/
+**/*.db

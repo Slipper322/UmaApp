@@ -52,6 +52,7 @@ htmlcov/
 temp/
 tmp/
 *.tmp
+/umadump-exports/
 
 # IDE & Editors
 .vscode/

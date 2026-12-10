@@ -260,6 +260,7 @@
 /* --- Вкладки (Tabs Component) --- */
 .tabs-nav {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     border-bottom: 1px solid var(--border-subtle);
     padding-bottom: 8px;
@@ -440,6 +441,71 @@
     color: var(--text-muted);
     font-weight: 600;
     text-align: center;
+}
+
+.umadump-header {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.umadump-row {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    overflow-wrap: anywhere;
+}
+
+.umadump-row summary {
+    cursor: pointer;
+}
+
+#page-veterans [hidden] {
+    display: none;
+}
+
+.veterans-toolbar {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.veterans-toolbar label {
+    min-width: 120px;
+    max-width: 100%;
+}
+
+.veterans-toolbar label .form-control {
+    display: block;
+    margin-top: 4px;
+}
+
+.veterans-list {
+    max-height: 380px;
+    overflow: auto;
+}
+
+.veterans-list details, .trials-track {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.veterans-list summary, #trials-results summary {
+    cursor: pointer;
+}
+
+.trials-lineup {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+}
+
+.trials-lineup ol {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+
+.trials-result {
+    margin-top: 16px;
 }
 
 /* ==========================================================================
