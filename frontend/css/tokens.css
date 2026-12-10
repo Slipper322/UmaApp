@@ -1,0 +1,106 @@
+/* ==========================================================================
+   DESIGN TOKENS & DYNAMIC THEMES
+   ========================================================================== */
+
+:root {
+    /* Базовые цвета (Тема по умолчанию: Deep Midnight) */
+    --bg-app: #090314;
+    --bg-sidebar: #0f0721;
+    --bg-surface: #170d30;
+    --bg-surface-elevated: #221544;
+    --bg-surface-hover: #2d1c5a;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+
+    /* Текст */
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --text-inverse: #090314;
+
+    /* Акцентный цвет (По умолчанию: Uma Purple) */
+    --accent-brand: #A855F7;
+    --accent-brand-rgb: 168, 85, 247;
+    --accent-hover: #C084FC;
+    --accent-subtle: rgba(168, 85, 247, 0.15);
+
+    /* Семантические цвета (Метрики, статусы) */
+    --color-success: #10B981;
+    --color-success-subtle: rgba(16, 185, 129, 0.15);
+    --color-warning: #F59E0B;
+    --color-warning-subtle: rgba(245, 158, 11, 0.15);
+    --color-danger: #EF4444;
+    --color-danger-subtle: rgba(239, 68, 68, 0.15);
+    --color-info: #06B6D4;
+    --color-info-subtle: rgba(6, 182, 212, 0.15);
+
+    /* Геометрия */
+    --sidebar-width: 250px;
+    --sidebar-collapsed-width: 72px;
+    --topbar-height: 64px;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+
+    /* Тени и эффекты */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.6);
+    --shadow-glow: 0 0 20px rgba(var(--accent-brand-rgb), 0.35);
+
+    --transition-fast: 0.15s ease;
+    --transition-base: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* --- Альтернативная базовая тема: OLED Black --- */
+[data-theme="oled"] {
+    --bg-app: #000000;
+    --bg-sidebar: #070708;
+    --bg-surface: #101012;
+    --bg-surface-elevated: #18181B;
+    --bg-surface-hover: #222226;
+    --border-subtle: rgba(255, 255, 255, 0.1);
+    --border-strong: rgba(255, 255, 255, 0.2);
+}
+
+/* --- Альтернативная базовая тема: Cyber Slate --- */
+[data-theme="slate"] {
+    --bg-app: #0F172A;
+    --bg-sidebar: #1E293B;
+    --bg-surface: #243248;
+    --bg-surface-elevated: #2D3D58;
+    --bg-surface-hover: #364867;
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --border-strong: rgba(255, 255, 255, 0.14);
+}
+
+/* --- Динамические Акцентные палитры --- */
+[data-accent="emerald"] {
+    --accent-brand: #10B981;
+    --accent-brand-rgb: 16, 185, 129;
+    --accent-hover: #34D399;
+    --accent-subtle: rgba(16, 185, 129, 0.15);
+}
+
+[data-accent="cyan"] {
+    --accent-brand: #06B6D4;
+    --accent-brand-rgb: 6, 182, 212;
+    --accent-hover: #22D3EE;
+    --accent-subtle: rgba(6, 182, 212, 0.15);
+}
+
+[data-accent="amber"] {
+    --accent-brand: #F59E0B;
+    --accent-brand-rgb: 245, 158, 11;
+    --accent-hover: #FBBF24;
+    --accent-subtle: rgba(245, 158, 11, 0.15);
+}
+
+[data-accent="rose"] {
+    --accent-brand: #F43F5E;
+    --accent-brand-rgb: 244, 63, 94;
+    --accent-hover: #FB7185;
+    --accent-subtle: rgba(244, 63, 94, 0.15);
+}

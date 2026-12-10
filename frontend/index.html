@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uma Analytics</title>
+    <link rel="stylesheet" href="/css/tokens.css">
+    <link rel="stylesheet" href="/css/layout.css">
+    <link rel="stylesheet" href="/css/components.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div id="v2-app">
+        <!-- Collapsible Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="sidebar-brand">
+                    <div class="sidebar-brand-icon">🏇</div>
+                    <span class="sidebar-brand-text">UmaAnalytics</span>
+                </a>
+                <button class="btn-sidebar-toggle" id="btn-sidebar-toggle" title="Свернуть/Развернуть">◀</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-page="page-roster">
+                    <span class="nav-item-icon">🏟️</span>
+                    <span class="nav-item-label">Ростер 5x3</span>
+                </button>
+                <button class="nav-item" data-page="page-add">
+                    <span class="nav-item-icon">⚡</span>
+                    <span class="nav-item-label">Ввод & OCR</span>
+                </button>
+                <button class="nav-item" data-page="page-stats">
+                    <span class="nav-item-icon">📊</span>
+                    <span class="nav-item-label">Статистика</span>
+                </button>
+                <button class="nav-item" data-page="page-toplists">
+                    <span class="nav-item-icon">🏆</span>
+                    <span class="nav-item-label">Топ-листы</span>
+                </button>
+                <button class="nav-item" data-page="page-compare">
+                    <span class="nav-item-icon">⚖️</span>
+                    <span class="nav-item-label">Сравнение</span>
+                </button>
+                <button class="nav-item" data-page="page-admin">
+                    <span class="nav-item-icon">⚙️</span>
+                    <span class="nav-item-label">База & Настройки</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-ghost" id="btn-open-theme-modal" style="width:100%; justify-content: flex-start;">
+                    <span>🎨</span> <span class="nav-item-label">Темы & Акценты</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="app-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h2 class="topbar-title" id="page-title">Ростер Команды 5x3</h2>
+                </div>
+                <div class="topbar-right">
+                    <div class="quick-stats-ticker">
+                        <span class="quick-stat-item">Матч Σ (15): <b id="ticker-total-avg" style="color:var(--color-success);">0</b></span>
+                        <span class="quick-stat-item text-muted" style="font-size:11px;">[Min Σ: <span id="ticker-total-min">0</span> | Max Σ: <span id="ticker-total-max">0</span>]</span>
+                        <span class="quick-stat-item" style="border-left:1px solid var(--border-subtle); padding-left:10px;">Avg: <b id="ticker-avg">...</b></span>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content-viewport" id="viewport">
+                <!-- 1. Страница: Ростер 5x3 -->
+                <section id="page-roster" class="v2-page active">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+                        <div>
+                            <h3 style="font-size:18px; font-weight:700;">Боевой состав Team Race</h3>
+                            <p class="text-muted" style="font-size:13px; margin-top:2px;">
+                                15 ключевых позиций. Персонажи из этого ростера имеют приоритет при автосопоставлении OCR.
+                            </p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btn-refresh-roster">🔄 Обновить статус</button>
+                    </div>
+
+                    <!-- 5x3 Tactical Grid -->
+                    <div class="roster-board" id="v2-roster-board"></div>
+                </section>
+
+                <!-- 2. Страница: Ввод данных & OCR -->
+                <section id="page-add" class="v2-page">
+                    <!-- Tabs Header -->
+                    <div class="tabs-nav">
+                        <button class="tab-trigger active" data-tab="tab-ocr">
+                            <span>📸</span> OCR-Парсер скриншотов
+                        </button>
+                        <button class="tab-trigger" data-tab="tab-manual">
+                            <span>⌨️</span> Быстрый табличный ввод
+                        </button>
+                        <button class="tab-trigger" data-tab="tab-profiles">
+                            <span>👤</span> Создать профиль
+                        </button>
+                    </div>
+
+                    <!-- TAB 1: OCR Parser -->
+                    <div id="tab-ocr" class="tab-pane active">
+                        <div class="card mb-20">
+                            <div class="dropzone" id="ocr-dropzone">
+                                <div class="dropzone-icon">📥</div>
+                                <h4 class="dropzone-title">Перетащите скриншоты забегов сюда или нажмите для выбора</h4>
+                                <p class="dropzone-subtitle">Поддерживается загрузка нескольких скриншотов сразу</p>
+                                <span class="dropzone-shortcut-badge">💡 Подсказка: нажмите <b>Ctrl + V</b> в любом месте для быстрой вставки из буфера</span>
+                                <input type="file" id="ocr-file-input" accept="image/*" multiple hidden>
+                            </div>
+                        </div>
+
+                        <!-- Review & Validation Section -->
+                        <div id="ocr-review-section" class="card" style="display:none;">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">Распознанные результаты</h3>
+                                    <span class="text-muted" style="font-size:13px;" id="ocr-summary-text">Проверьте соответствие профилей перед сохранением</span>
+                                </div>
+                                <div style="display:flex; gap:10px;">
+                                    <button class="btn btn-ghost btn-sm" id="btn-ocr-clear">Очистить всё</button>
+                                    <button class="btn btn-primary" id="btn-ocr-save-all">💾 Сохранить в базу</button>
+                                </div>
+                            </div>
+                            <div class="ocr-batch-container" id="ocr-results-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: Spreadsheet-Like Manual Entry -->
+                    <div id="tab-manual" class="tab-pane">
+                        <div class="card">
+                            <div class="card-header">
+                                <div>
+                                    <h3 class="card-title">Быстрый серийный ввод</h3>
+                                    <span class="text-muted" style="font-size:13px;">Нажимайте <b>Enter</b> для мгновенного добавления строки</span>
+                                </div>
+                                <div style="display:flex; gap:10px;">
+                                    <button class="btn btn-secondary btn-sm" id="btn-manual-paste-modal">📋 Вставить список PTS</button>
+                                    <button class="btn btn-primary" id="btn-manual-save-all">💾 Сохранить все строки</button>
+                                </div>
+                            </div>
+
+                            <div class="sheet-container">
+                                <div class="sheet-header-row">
+                                    <span>#</span>
+                                    <span>Профиль Умы</span>
+                                    <span>Очки (PTS)</span>
+                                    <span></span>
+                                </div>
+                                <div id="manual-rows-container"></div>
+                            </div>
+
+                            <div style="margin-top:14px;">
+                                <button class="btn btn-secondary btn-sm" id="btn-add-manual-row">+ Добавить строку (Enter)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: Profile Creation -->
+                    <div id="tab-profiles" class="tab-pane">
+                        <div class="card" style="max-width:540px;">
+                            <div class="card-header">
+                                <h3 class="card-title">Создать новый профиль Uma</h3>
+                            </div>
+                            <form id="form-v2-create-profile" style="display:flex; flex-direction:column; gap:16px;">
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Выберите персонажа:</label>
+                                    <select class="form-control" id="v2-create-uma-select" required>
+                                        <option value="" disabled selected>Загрузка персонажей...</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">
+                                        Рейтинг / Заметка профиля:
+                                    </label>
+                                    <input type="text" class="form-control" id="v2-create-desc-input" placeholder="Например: UG8 Leader, Mile фарм" required>
+                                    <span class="text-muted" style="font-size:12px; display:block; margin-top:4px;">Позволяет отличать разные билды одного и того же персонажа.</span>
+                                </div>
+                                <button type="submit" class="btn btn-primary" style="margin-top:8px;">Создать профиль</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Страница: Статистика Команды & Аналитика -->
+                <section id="page-stats" class="v2-page">
+                    <!-- Сводка Команды KPI (Тоталы матча) -->
+                    <div class="stats-summary-grid">
+                        <div class="stat-kpi-card">
+                            <span class="stat-kpi-label">Ожидаемый Матч (Avg Σ)</span>
+                            <span class="stat-kpi-value" style="color:var(--color-success);" id="kpi-team-avg">0</span>
+                        </div>
+                        <div class="stat-kpi-card">
+                            <span class="stat-kpi-label">Потолок Матча (Max Σ)</span>
+                            <span class="stat-kpi-value" style="color:var(--accent-brand);" id="kpi-team-max">0</span>
+                        </div>
+                        <div class="stat-kpi-card">
+                            <span class="stat-kpi-label">Дно Матча (Min Σ)</span>
+                            <span class="stat-kpi-value" style="color:var(--color-danger);" id="kpi-team-min">0</span>
+                        </div>
+                        <div class="stat-kpi-card">
+                            <span class="stat-kpi-label">Боевой Состав</span>
+                            <span class="stat-kpi-value" id="kpi-roster-count">15 / 15</span>
+                        </div>
+                    </div>
+
+                    <!-- Горизонтальная лента переключения персонажей ростера -->
+                    <div style="margin-bottom:8px; font-size:13px; font-weight:700; color:var(--text-secondary);">
+                        Выберите персонажа для углубленного анализа:
+                    </div>
+                    <div class="stats-roster-tape" id="stats-roster-tape"></div>
+
+                    <!-- Индивидуальный аналитический блок -->
+                    <div class="indiv-detail-container" id="stats-detail-wrapper" style="display:none;">
+                        <!-- Карточка профиля -->
+                        <div class="indiv-hero-card">
+                            <div class="indiv-hero-info">
+                                <img src="" id="stat-hero-img" class="indiv-hero-avatar" alt="Uma">
+                                <div>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        <h3 style="font-size:18px; font-weight:700;" id="stat-hero-name">Имя</h3>
+                                        <span class="badge badge-brand" id="stat-hero-slot">Sprint #1</span>
+                                    </div>
+                                    <p class="text-muted" style="font-size:13px; margin-top:2px;" id="stat-hero-desc">Описание</p>
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:12px;" id="stat-hero-badges">
+                                <!-- Динамические бейджи статуса -->
+                            </div>
+                        </div>
+
+                        <!-- 4 Смысловые группы метрик (Grid 2x2) -->
+                        <div class="metrics-quad-grid" id="stats-metrics-quad">
+                            <!-- Заполняется динамически в stats.js -->
+                        </div>
+
+                        <!-- Вкладки визуализации -->
+                        <div class="card">
+                            <div class="tabs-nav" style="margin-bottom:14px;">
+                                <button class="tab-trigger active" data-stats-tab="chart-line">
+                                    <span>📈</span> График истории & Линия Тренда
+                                </button>
+                                <button class="tab-trigger" data-stats-tab="chart-bubble">
+                                    <span>🎯</span> Плотность распределения (Scatter)
+                                </button>
+                                <button class="tab-trigger" data-stats-tab="chart-table">
+                                    <span>📋</span> История забегов
+                                </button>
+                            </div>
+
+                            <div id="pane-chart-line" class="stats-chart-pane">
+                                <div class="chart-view-card"><canvas id="stat-chart-line"></canvas></div>
+                            </div>
+
+                            <div id="pane-chart-bubble" class="stats-chart-pane" style="display:none;">
+                                <div class="chart-view-card"><canvas id="stat-chart-bubble"></canvas></div>
+                            </div>
+
+                            <div id="pane-chart-table" class="stats-chart-pane" style="display:none;">
+                                <div class="table-scroll-container">
+                                    <table class="v2-data-table" id="stat-runs-table">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Дата</th>
+                                                <th>Счет (PTS)</th>
+                                                <th>Дельта к среднему</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. Страница: Топ-листы -->
+                <section id="page-toplists" class="v2-page">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <div>
+                            <h3 style="font-size:18px; font-weight:700;">Глобальные Топ-листы и Лидерборды</h3>
+                            <p class="text-muted" style="font-size:13px; margin-top:2px;">
+                                Рейтинги ваших персонажей по 12 аналитическим критериям.
+                            </p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" id="btn-refresh-toplists">🔄 Обновить топы</button>
+                    </div>
+
+                    <!-- Чипы категорий -->
+                    <div class="selector-filter-chips" style="margin-bottom:20px;">
+                        <button class="selector-chip active" data-top-filter="all">Все рейтинги (12)</button>
+                        <button class="selector-chip" data-top-filter="power">🏆 Боевая мощь</button>
+                        <button class="selector-chip" data-top-filter="stability">🛡️ Надежность и Потенциал</button>
+                        <button class="selector-chip" data-top-filter="risk">⚠️ Зона риска и Анти-топы</button>
+                    </div>
+
+                    <div class="toplists-grid" id="v2-toplists-grid"></div>
+                </section>
+
+                <!-- 5. Страница: Сравнение Профилей -->
+                <section id="page-compare" class="v2-page">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                        <div>
+                            <h3 style="font-size:18px; font-weight:700;">Сравнительный Анализ Кандидатов</h3>
+                            <p class="text-muted" style="font-size:13px; margin-top:2px;">
+                                Выберите один из 3 режимов: ручной выбор (до 15), активный ростер или дуэль билдов одной Умы.
+                            </p>
+                        </div>
+                        <button class="btn btn-ghost btn-sm" id="btn-clear-all-compare" style="color:var(--color-danger);">
+                            Очистить всех
+                        </button>
+                    </div>
+
+                    <!-- 3 Режима сравнения -->
+                    <div class="compare-mode-tabs">
+                        <button class="compare-mode-btn active" data-comp-mode="manual">🖱️ Ручной выбор</button>
+                        <button class="compare-mode-btn" data-comp-mode="roster">🏟️ Активный ростер (15)</button>
+                        <button class="compare-mode-btn" data-comp-mode="uma_builds">🧬 Билды одной Умы</button>
+                    </div>
+
+                    <div id="compare-builds-selector-bar" style="display:none; margin-bottom:16px; align-items:center; gap:12px;">
+                        <label style="font-size:13px; font-weight:600; color:var(--text-secondary);">Выберите Уму:</label>
+                        <select class="form-control" id="select-compare-uma-builds" style="max-width:320px;"></select>
+                    </div>
+
+                    <!-- Трей выбранных кандидатов -->
+                    <div class="compare-tray" id="v2-compare-tray"></div>
+
+                    <!-- Контент сравнения -->
+                    <div id="v2-compare-dashboard" style="display:none;">
+                        <div class="tabs-nav" style="margin-bottom:16px;">
+                            <button class="tab-trigger active" data-comp-tab="tab-diff-matrix">
+                                <span>⚖️</span> Head-to-Head Матрица (Diff)
+                            </button>
+                            <button class="tab-trigger" data-comp-tab="tab-charts">
+                                <span>📊</span> Мульти-радар и Графики
+                            </button>
+                        </div>
+
+                        <!-- 1. Матрица различий -->
+                        <div id="comp-pane-diff" class="comp-pane active">
+                            <div class="card" style="padding:0; overflow:hidden;">
+                                <div style="overflow-x:auto;">
+                                    <table class="compare-diff-table" id="v2-compare-diff-table">
+                                        <thead><tr><th>Метрика Enterprise</th></tr></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. Графики -->
+                        <div id="comp-pane-charts" class="comp-pane" style="display:none;">
+                            <div class="compare-charts-grid">
+                                <div class="card">
+                                    <div class="card-header"><span class="card-title">Радар Эффективности</span></div>
+                                    <div style="position:relative; height:280px; width:100%;"><canvas id="comp-chart-radar"></canvas></div>
+                                </div>
+                                <div class="card">
+                                    <div class="card-header"><span class="card-title">Анализ Потенциала (Avg / Peak / Floor)</span></div>
+                                    <div style="position:relative; height:280px; width:100%;"><canvas id="comp-chart-bar"></canvas></div>
+                                </div>
+                                <div class="card" style="grid-column:1 / -1;">
+                                    <div class="card-header"><span class="card-title">Траектория Очков (Забеги)</span></div>
+                                    <div style="position:relative; height:280px; width:100%;"><canvas id="comp-chart-line"></canvas></div>
+                                </div>
+                                <div class="card" style="grid-column:1 / -1;">
+                                    <div class="card-header"><span class="card-title">Объем опыта (X) vs Средний балл (Y) vs Волатильность (Радиус)</span></div>
+                                    <div style="position:relative; height:280px; width:100%;"><canvas id="comp-chart-scatter"></canvas></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. Страница: База Данных & Настройки -->
+                <section id="page-admin" class="v2-page">
+                    <!-- Навигационные табы админки -->
+                    <div class="tabs-nav" style="margin-bottom:18px;">
+                        <button class="tab-trigger active" data-admin-tab="pane-editor">
+                            <span>📁</span> Редактор БД (3 колонки)
+                        </button>
+                        <button class="tab-trigger" data-admin-tab="pane-updater">
+                            <span>🔄</span> Актуализация базы (Gametora / JSON)
+                        </button>
+                        <button class="tab-trigger" data-admin-tab="pane-system">
+                            <span>ℹ️</span> Сводка системы
+                        </button>
+                    </div>
+
+                    <!-- ТАБ 1: 3-колоночный редактор БД -->
+                    <div id="pane-editor" class="admin-tab-pane">
+                        <div class="admin-workspace">
+                            <!-- Колонка 1: Умы -->
+                            <div class="admin-panel-col">
+                                <div class="admin-col-header">
+                                    <span class="admin-col-title"><span>🏇</span> Персонажи</span>
+                                    <span class="badge badge-brand" id="admin-count-umas">0</span>
+                                </div>
+                                <div class="admin-search-wrapper">
+                                    <input type="text" class="form-control" id="input-admin-uma-search" placeholder="🔍 Поиск Умы...">
+                                </div>
+                                <div class="selector-filter-chips" style="padding:8px 12px; margin-bottom:0; background:rgba(0,0,0,0.1); border-bottom:1px solid var(--border-subtle); gap:6px;">
+                                    <button class="selector-chip active" id="btn-admin-filter-all" data-admin-uma-filter="all">Все</button>
+                                    <button class="selector-chip" id="btn-admin-filter-active" data-admin-uma-filter="with_profiles">С профилями (>0)</button>
+                                </div>
+                                <div class="admin-items-list" id="admin-list-umas"></div>
+                            </div>
+
+                            <!-- Колонка 2: Профили -->
+                            <div class="admin-panel-col">
+                                <div class="admin-col-header">
+                                    <span class="admin-col-title"><span>👤</span> Профили</span>
+                                    <span class="badge badge-info" id="admin-count-profiles">0</span>
+                                </div>
+                                <div class="admin-items-list" id="admin-list-profiles">
+                                    <div class="text-muted" style="text-align:center; padding:30px;">Выберите персонажа слева</div>
+                                </div>
+                            </div>
+
+                            <!-- Колонка 3: Забеги -->
+                            <div class="admin-panel-col">
+                                <div class="admin-col-header">
+                                    <span class="admin-col-title"><span>📊</span> Забеги</span>
+                                    <span class="badge badge-success" id="admin-count-runs">0</span>
+                                </div>
+                                <div class="admin-items-list" id="admin-list-runs">
+                                    <div class="text-muted" style="text-align:center; padding:30px;">Выберите профиль по центру</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ТАБ 2: Актуализация базы данных -->
+                    <div id="pane-updater" class="admin-tab-pane" style="display:none;">
+                        <div class="updater-grid">
+                            <!-- Автоматическая синхронизация -->
+                            <div class="updater-card">
+                                <div>
+                                    <h3 style="font-size:16px; font-weight:700; margin-bottom:6px;">Автоматическая синхронизация (Gametora)</h3>
+                                    <p class="text-muted" style="font-size:13px; line-height:1.5;">
+                                        Загружает актуальные имена персонажей и ссылки на их иконки со страницы Gametora.
+                                    </p>
+                                </div>
+                                <div style="margin-top:auto;">
+                                    <button class="btn btn-primary" id="btn-v2-actualize-umas">⚡ Запустить актуализацию</button>
+                                </div>
+                            </div>
+
+                            <!-- Ручная загрузка 650.json -->
+                            <div class="updater-card">
+                                <div>
+                                    <h3 style="font-size:16px; font-weight:700; margin-bottom:6px;">Ручная загрузка базы (650.json)</h3>
+                                    <p class="text-muted" style="font-size:13px; line-height:1.5;">
+                                        Если Cloudflare блокирует прямые запросы к Game8, скачайте файл вручную и загрузите его здесь:
+                                    </p>
+                                    <a href="https://game8.co/api/tool_structural_mappings/650.json" target="_blank" style="color:var(--accent-brand); font-size:13px; font-weight:600; text-decoration:none; display:inline-block; margin-top:6px;">
+                                        📥 Скачать 650.json (Game8)
+                                    </a>
+                                </div>
+                                <div style="display:flex; gap:10px; align-items:center; margin-top:auto;">
+                                    <input type="file" id="input-v2-json-file" accept=".json" class="form-control" style="flex:1;">
+                                    <button class="btn btn-primary" id="btn-v2-upload-json">Загрузить</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ТАБ 3: Сводка системы -->
+                    <div id="pane-system" class="admin-tab-pane" style="display:none;">
+                        <div class="card" style="max-width:600px;">
+                            <div class="card-header"><span class="card-title">Состояние Системы & Базы Данных</span></div>
+                            <div style="display:flex; flex-direction:column; gap:12px; font-size:14px;">
+                                <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-subtle);">
+                                    <span class="text-muted">Тип базы данных:</span>
+                                    <b>SQLite (SQLAlchemy Engine)</b>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-subtle);">
+                                    <span class="text-muted">Интерфейс:</span>
+                                    <span class="badge badge-brand">Uma Analytics Web UI (Active)</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; padding:8px 0;">
+                                    <span class="text-muted">Маршруты API:</span>
+                                    <span class="badge badge-success">Online (FastAPI Backend)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Theme Customizer Modal -->
+    <div class="modal-overlay" id="modal-theme">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>Внешний вид и палитра</h3>
+                <button class="btn btn-ghost btn-sm" id="btn-close-theme-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <label style="font-size:13px; font-weight:600; color:var(--text-secondary);">Базовая тема</label>
+                <div style="display:flex; gap:8px; margin: 8px 0 20px 0;">
+                    <button class="btn btn-secondary btn-sm" data-set-theme="midnight" style="flex:1;">Deep Midnight</button>
+                    <button class="btn btn-secondary btn-sm" data-set-theme="oled" style="flex:1;">OLED Black</button>
+                    <button class="btn btn-secondary btn-sm" data-set-theme="slate" style="flex:1;">Slate Minimal</button>
+                </div>
+
+                <label style="font-size:13px; font-weight:600; color:var(--text-secondary);">Цветовой акцент</label>
+                <div class="palette-grid">
+                    <button class="palette-btn" data-set-accent="purple" style="background:#A855F7;" title="Uma Purple"></button>
+                    <button class="palette-btn" data-set-accent="emerald" style="background:#10B981;" title="Emerald Green"></button>
+                    <button class="palette-btn" data-set-accent="cyan" style="background:#06B6D4;" title="Cyber Cyan"></button>
+                    <button class="palette-btn" data-set-accent="amber" style="background:#F59E0B;" title="Amber Gold"></button>
+                    <button class="palette-btn" data-set-accent="rose" style="background:#F43F5E;" title="Sakura Rose"></button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary btn-sm" id="btn-theme-ok">Применить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Smart Profile Selector Modal for Roster -->
+    <div class="modal-overlay" id="modal-roster-selector">
+        <div class="modal-dialog" style="max-width: 600px;">
+            <div class="modal-header">
+                <div>
+                    <h3 id="modal-roster-title">Выбор персонажа</h3>
+                    <span class="text-muted" style="font-size:12px;" id="modal-roster-subtitle">Выберите профиль для назначения в слот</span>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="btn-close-roster-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="selector-search-box">
+                    <input type="text" class="form-control" id="input-roster-search" placeholder="🔍 Быстрый поиск по имени или описанию...">
+                </div>
+
+                <div class="selector-filter-chips">
+                    <button class="selector-chip active" data-filter="all">Все профили</button>
+                    <button class="selector-chip" data-filter="free">Только свободные</button>
+                    <button class="selector-chip" data-filter="assigned">В ростере</button>
+                </div>
+
+                <div class="selector-profiles-grid" id="modal-roster-list"></div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <button class="btn btn-ghost btn-sm" id="btn-modal-clear-slot" style="color:var(--color-danger);">Очистить текущий слот</button>
+                <button class="btn btn-secondary btn-sm" id="btn-modal-cancel">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dedicated Compare Selector Modal -->
+    <div class="modal-overlay" id="modal-compare-selector">
+        <div class="modal-dialog" style="max-width: 600px;">
+            <div class="modal-header">
+                <div>
+                    <h3>Добавить кандидата к сравнению</h3>
+                    <span class="text-muted" style="font-size:12px;">Выберите профиль для сравнительного анализа</span>
+                </div>
+                <button class="btn btn-ghost btn-sm" id="btn-close-compare-modal">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="selector-search-box">
+                    <input type="text" class="form-control" id="input-compare-search" placeholder="🔍 Поиск по имени или описанию...">
+                </div>
+                <div class="selector-filter-chips">
+                    <button class="selector-chip active" data-comp-filter="all">Все профили</button>
+                    <button class="selector-chip" data-comp-filter="free">Только свободные</button>
+                    <button class="selector-chip" data-comp-filter="assigned">В ростере</button>
+                </div>
+                <div class="selector-profiles-grid" id="modal-compare-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Edit Modal -->
+    <div class="modal-overlay" id="modal-admin-edit">
+        <div class="modal-dialog" style="max-width: 460px;">
+            <div class="modal-header">
+                <h3 id="modal-admin-edit-title">Редактирование</h3>
+                <button class="btn btn-ghost btn-sm" id="btn-close-admin-edit-modal">✕</button>
+            </div>
+            <div class="modal-body" id="modal-admin-edit-body" style="display:flex; flex-direction:column; gap:14px;"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-sm" id="btn-cancel-admin-edit">Отмена</button>
+                <button class="btn btn-primary btn-sm" id="btn-save-admin-edit">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Container for Toasts -->
+    <div id="toast-container"></div>
+
+    <script type="module" src="/js/app.js"></script>
+</body>
+</html>
